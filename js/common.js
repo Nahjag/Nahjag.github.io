@@ -38,12 +38,16 @@ const ICONS = {
   user: `<circle pathLength="1" cx="24" cy="16.5" r="7.5"/>` + P('M9 41c1.6-8 7.2-12.5 15-12.5S37.4 33 39 41'),
   next: P('M19 11l13 13-13 13'),
   cash: P('M5 14h38v20H5z') + `<circle pathLength="1" cx="24" cy="24" r="5"/>` + P('M10.5 19.5h.1M37.5 28.5h.1') + P('M9 38h30'),
+  coin: `<circle pathLength="1" cx="24" cy="24" r="16"/>` + P('M28.6 18.6c-.9-1.5-2.6-2.4-4.6-2.4-2.8 0-4.7 1.5-4.7 3.6 0 4.9 9.6 2.6 9.6 7.8 0 2.2-2 3.9-4.9 3.9-2.2 0-4-1-4.9-2.6M24 12.5v3.7M24 31.5v4'),
   gift: P('M8 17h32v8H8zM11 25h26v16H11zM24 17v24') + P('M24 17c-2.4-6-10-8.4-10-3.4 0 3.2 6.6 3.4 10 3.4 3.4 0 10-.2 10-3.4 0-5-7.6-2.6-10 3.4z'),
   pin: P('M24 43s13-12.4 13-23a13 13 0 0 0-26 0c0 10.6 13 23 13 23z') + `<circle pathLength="1" cx="24" cy="20" r="5"/>`,
   phone: P('M15 6h18a3 3 0 0 1 3 3v30a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z') + P('M21 36.5h6'),
   instagram: P('M15 7h18a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8H15a8 8 0 0 1-8-8V15a8 8 0 0 1 8-8z') + `<circle pathLength="1" cx="24" cy="24" r="7.5"/>` + P('M33.6 14.4h.1'),
   tiktok: P('M26.5 7v22.5a7 7 0 1 1-7-7') + P('M26.5 7c.8 5 4.2 8.2 9.5 8.6'),
   facebook: P('M27.5 42V25.5h5.6l.9-6.6h-6.5v-4.2c0-1.9.6-3.2 3.3-3.2h3.4V5.6A45 45 0 0 0 29.3 5c-4.9 0-8.3 3-8.3 8.5v5.4h-5.5v6.6H21V42'),
+  youtube: P('M7.2 15.6c.3-2.9 2.3-4.9 5.2-5.1C16 10.2 20 10.1 24 10.1s8 .1 11.6.4c2.9.2 4.9 2.2 5.2 5.1.3 2.8.4 5.6.4 8.4s-.1 5.6-.4 8.4c-.3 2.9-2.3 4.9-5.2 5.1-3.6.3-7.6.4-11.6.4s-8-.1-11.6-.4c-2.9-.2-4.9-2.2-5.2-5.1-.3-2.8-.4-5.6-.4-8.4s.1-5.6.4-8.4z') + P('M20.5 18.2v11.6l10-5.8z'),
+  x: P('M9 8h8.6l21.4 32h-8.6z') + P('M38.4 8 26.3 21.8M9.6 40l12.2-13.9'),
+  snapchat: P('M24 7c-5.8 0-9.4 4.2-9.4 9.4 0 1.9.2 3.6.3 4.9-1.3.5-2.9.3-3.6.9-.9.7.4 1.8 2.7 2.6-1 3.1-3.6 5.9-7 7 .5 1.4 2.6 1.6 4.4 2 .3 1.1.2 2.1 1.1 2.3 1.4.3 2.9-.4 4.6.4 1.8.9 3.5 3 6.9 3s5.1-2.1 6.9-3c1.7-.8 3.2-.1 4.6-.4.9-.2.8-1.2 1.1-2.3 1.8-.4 3.9-.6 4.4-2-3.4-1.1-6-3.9-7-7 2.3-.8 3.6-1.9 2.7-2.6-.7-.6-2.3-.4-3.6-.9.1-1.3.3-3 .3-4.9C33.4 11.2 29.8 7 24 7z'),
   whatsapp: P('M24 6.5A17.5 17.5 0 0 0 9 33l-2.5 8.5 8.8-2.4A17.5 17.5 0 1 0 24 6.5z') + P('M18 16.5c-.8 7.6 5.8 14.6 13.4 13.6l1.4-3.4-4.2-1.8-2 1.8c-2.6-1-4.6-3-5.6-5.6l1.8-2-1.8-4.2z'),
 };
 // "Continue with Google" (customers). Shown only when the server has Google sign-in set up.
@@ -59,55 +63,9 @@ export const heatFlames = (n) =>
   `<span class="heat" role="img" aria-label="Heat ${n} of 5">${[1, 2, 3, 4, 5].map((i) => `<svg viewBox="0 0 24 24" class="${i <= n ? 'on' : ''}"><path d="${HEAT_PATH}"/></svg>`).join('')}</span>`;
 export const HEAT_COLORS = ['#ffb020', '#ff7a00', '#ff3b0a', '#e21f05', '#9c0a05'];
 
-/* ---------- product packs: drawn jar mockups (set "pack" on a product in products.json to use your own transparent PNG instead) ---------- */
-const JAR = {
-  'blaze-flakes': { label: '#e21f05', text: '#ffffff', spice: '#9e1c0a', fleck: '#f39a3a' },
-  'fries-fire': { label: '#f79f1a', text: '#21201e', spice: '#c2481a', fleck: '#f7d36a' },
-  'crispy-dragon': { label: '#21201e', text: '#ffffff', spice: '#c98636', fleck: '#6e3510' },
-};
-let jarUid = 0;
-export function jarSvg(p, cls = '') {
-  if (p.pack) return `<img class="jar ${cls}" src="${esc(p.pack)}" alt="${esc(p.name)} pack" loading="lazy">`;
-  const c = JAR[p.id] || JAR['blaze-flakes'];
-  const id = `jar${++jarUid}`;
-  let s = [...p.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 233280, 7);
-  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-  const flecks = Array.from({ length: 80 }, () => {
-    const x = 32 + rnd() * 136, y = 94 + rnd() * 190, r = 1.3 + rnd() * 2.8;
-    return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * 0.55).toFixed(1)}" transform="rotate(${Math.round(rnd() * 180)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
-  }).join('');
-  const words = esc(p.name.toUpperCase()).split(' ');
-  const name = words.length > 1
-    ? `<text x="100" y="193" font-size="19">${words[0]}</text><text x="100" y="213" font-size="19">${words.slice(1).join(' ')}</text>`
-    : `<text x="100" y="204" font-size="21">${words[0]}</text>`;
-  const flames = [1, 2, 3, 4, 5].map((i) => `<path transform="translate(${61 + (i - 1) * 16} 221) scale(.62)" d="${HEAT_PATH}" opacity="${i <= (p.heat || 0) ? 1 : 0.3}"/>`).join('');
-  const ribs = Array.from({ length: 13 }, (_, i) => `M${48 + i * 8.6} 24v34`).join('');
-  return `<svg class="jar ${cls}" viewBox="0 0 200 300" role="img" aria-label="${esc(p.name)} jar">
-    <defs>
-      <clipPath id="${id}c"><rect x="30" y="72" width="140" height="212" rx="26"/></clipPath>
-      <linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".1" stop-color="#fff" stop-opacity=".5"/><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
-    </defs>
-    <ellipse cx="100" cy="290" rx="80" ry="8" fill="#000" opacity=".25"/>
-    <g clip-path="url(#${id}c)">
-      <rect x="30" y="72" width="140" height="212" fill="${c.spice}"/>
-      <g fill="${c.fleck}" opacity=".85">${flecks}</g>
-      <rect x="30" y="72" width="140" height="20" fill="#fff" opacity=".22"/>
-      <rect x="30" y="120" width="140" height="128" fill="${c.label}"/>
-      <rect x="30" y="120" width="140" height="5" fill="#000" opacity=".12"/>
-      <rect x="72" y="129" width="56" height="45" rx="10" fill="#fff"/>
-      <image href="/assets/dragon-mark.svg" x="76" y="132" width="48" height="39"/>
-      <g fill="${c.text}" text-anchor="middle" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" letter-spacing=".5">${name}</g>
-      <g fill="${c.text}">${flames}</g>
-      <rect x="30" y="72" width="140" height="212" fill="url(#${id}g)"/>
-    </g>
-    <rect x="30" y="72" width="140" height="212" rx="26" fill="none" stroke="#21201e" stroke-width="3"/>
-    <rect x="44" y="60" width="112" height="16" rx="5" fill="#3b3734" stroke="#21201e" stroke-width="3"/>
-    <rect x="37" y="14" width="126" height="50" rx="12" fill="#21201e"/>
-    <path d="${ribs}" stroke="#3d3936" stroke-width="3"/>
-    <rect x="45" y="18" width="110" height="5" rx="2.5" fill="#fff" opacity=".18"/>
-    ${p.weight ? `<text x="100" y="46" text-anchor="middle" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="700" font-size="12" fill="#fff" opacity=".75" letter-spacing="1">NET ${p.weight} G</text>` : ''}
-  </svg>`;
-}
+/* ---------- product packs: the drawn jar lives in jar.js (a jar photo set in the dashboard wins) ---------- */
+export { jarSvg, jarColors, JAR_PALETTES } from './jar.js';
+import { jarSvg } from './jar.js';
 // one jar for a jar, a small group of jars for a bundle
 export function packArt(p, map) {
   if (p.kind !== 'bundle') return `<div class="packs packs--1">${jarSvg(p)}</div>`;
@@ -123,6 +81,119 @@ let meP;
 // the signed-in customer (or team member), or null
 export const getMe = () => (meP ||= fetch('/api/auth/me').then((r) => r.json()).then((d) => d.user).catch(() => null));
 export const resetMe = () => (meP = null);
+
+/* ---------- visitor stats (anonymous) ---------- */
+// A random id for this browser and one for this visit go with each batch; no name, email or address.
+// Team members are not counted. Google Analytics and Clarity load only when their IDs are set in the dashboard.
+const rid = () => (Math.random().toString(36).slice(2, 12) + Date.now().toString(36)).slice(0, 24);
+function idIn(store, key) {
+  try {
+    let v = store.getItem(key);
+    if (!/^[a-z0-9]{8,32}$/.test(v || '')) store.setItem(key, (v = rid()));
+    return v;
+  } catch {
+    return (idIn[key] ||= rid());
+  }
+}
+const pagePath = () => location.pathname.replace(/(\/index)?\.html$/, '').replace(/\/+$/, '') || '/';
+let trackOn = false, queue = [], flushT = 0, sendRef = '';
+const viewedIds = new Set();
+function flush() {
+  clearTimeout(flushT);
+  if (!queue.length) return;
+  const body = JSON.stringify({ vid: idIn(localStorage, 'db_vid'), sid: idIn(sessionStorage, 'db_sid'), ref: sendRef, events: queue.splice(0, 30) });
+  sendRef = '';
+  if (!navigator.sendBeacon?.('/api/track', new Blob([body], { type: 'application/json' })))
+    fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+}
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
+export function track(kind, data = {}) {
+  if (!trackOn) return;
+  queue.push({ kind, path: pagePath(), ...data });
+  clearTimeout(flushT);
+  flushT = setTimeout(flush, 4000);
+}
+function startTracking(cfg, me, products) {
+  if (me?.staff) return;
+  trackOn = true;
+  try {
+    // where the visit came from: only on its first page, and only from another site
+    if (!sessionStorage.getItem('db_sid') && document.referrer && new URL(document.referrer).host !== location.host) sendRef = document.referrer;
+  } catch {}
+  idIn(sessionStorage, 'db_sid');
+  track('page');
+  if (cfg.ga4) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', cfg.ga4);
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(cfg.ga4)}`;
+    document.head.append(s);
+  }
+  if (cfg.clarity) {
+    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.clarity.ms/tag/${encodeURIComponent(cfg.clarity)}`;
+    document.head.append(s);
+  }
+  startTracking.map = new Map(products.map((p) => [p.id, p]));
+}
+const gaItem = (id) => {
+  const p = startTracking.map?.get(id);
+  return p ? { item_id: p.id, item_name: p.name, price: p.price } : { item_id: id };
+};
+// a product someone actually looked at: in view for a second, counted once per page
+export function viewed(id) {
+  if (!trackOn || !id || viewedIds.has(id)) return;
+  viewedIds.add(id);
+  track('view', { product: id });
+  window.gtag?.('event', 'view_item', { currency: 'EGP', items: [gaItem(id)] });
+}
+const watchers = new WeakMap();
+let watchIO;
+export function watchProduct(el, id) {
+  if (!el || !id || !('IntersectionObserver' in window)) return;
+  watchIO ||= new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      const w = watchers.get(en.target);
+      if (!w) continue;
+      clearTimeout(w.t);
+      if (en.isIntersecting) w.t = setTimeout(() => { viewed(w.id); watchIO.unobserve(en.target); }, 1000);
+    }
+  }, { threshold: 0.6 });
+  watchers.set(el, { id, t: 0 });
+  watchIO.observe(el);
+}
+
+/* ---------- a product's price in points (set in the dashboard), shown under its price while points are on ---------- */
+export const pointsPrice = (cfg, id) => (cfg?.loyalty?.enabled ? (cfg.loyalty.rewards || []).find((r) => r.product === id)?.points || 0 : 0);
+export function ptsTag(cfg, id, cls = '') {
+  const n = pointsPrice(cfg, id);
+  return n ? `<span class="ptsprice ${cls}">${icon('coin')}<span>or <b>${n.toLocaleString('en-US')}</b> points</span></span>` : '';
+}
+
+/* ---------- where an order is: the steps, the courier and the expected day ---------- */
+const TRACK_STEPS = [['pending', 'Placed'], ['paid', 'Confirmed'], ['shipped', 'Out for delivery'], ['delivered', 'Delivered']];
+const shortDay = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+export function trackHtml(o) {
+  const t = o.tracking;
+  if (!t) return '';
+  if (o.status === 'cancelled')
+    return `<ol class="track track--off" aria-label="Order progress"><li class="is-done"><i></i><b>Placed</b><small>${shortDay(t.steps.pending)}</small></li><li class="is-done is-now"><i></i><b>Cancelled</b><small>${t.steps.cancelled ? shortDay(t.steps.cancelled) : ''}</small></li></ol>`;
+  const at = Math.max(0, TRACK_STEPS.findIndex(([k]) => k === o.status));
+  const steps = TRACK_STEPS.map(([k, label], i) => `<li class="${i <= at ? 'is-done' : ''}${i === at ? ' is-now' : ''}"${i === at ? ' aria-current="step"' : ''}><i></i><b>${label}</b><small>${t.steps[k] ? shortDay(t.steps[k]) : ''}</small></li>`).join('');
+  const eta = t.eta && o.status !== 'delivered' ? new Date(`${t.eta}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+  const info = [
+    eta && `<span>${icon('truck')}Expected <b>${eta}</b></span>`,
+    (t.courier || t.number) && `<span>${icon('pin')}${t.courier ? esc(t.courier) : 'Tracking'}${t.number ? ` <b class="track__no">${esc(t.number)}</b>` : ''}</span>`,
+  ].filter(Boolean).join('');
+  const link = t.url && /^https:\/\//.test(t.url) ? `<a class="btn btn--ink btn--sm" href="${esc(t.url)}" target="_blank" rel="noopener">Track with ${esc(t.courier || 'the courier')}</a>` : '';
+  return `<div class="trackbox"><ol class="track" style="--at:${at}" aria-label="Order progress">${steps}</ol>${info || link ? `<div class="track__info">${info}${link}</div>` : ''}</div>`;
+}
 
 /* ---------- cart (localStorage) ---------- */
 const KEY = 'db_cart_v2';
@@ -145,6 +216,8 @@ export const cart = {
     if (l) l.qty = Math.min(20, l.qty + qty);
     else lines.push({ id, qty: Math.min(20, qty) });
     cart.set(lines);
+    track('add', { product: id });
+    window.gtag?.('event', 'add_to_cart', { currency: 'EGP', items: [{ ...gaItem(id), quantity: qty }] });
   },
   setQty(id, qty) {
     cart.set(cart.get().map((l) => (l.id === id ? { ...l, qty: Math.min(20, qty) } : l)).filter((l) => l.qty > 0));
@@ -180,7 +253,13 @@ export const qtyControl = (key, qty, label) =>
 /* ---------- smooth scroll + frame loop ---------- */
 // respectReducedMotion is off on purpose: Lenis would otherwise drop smooth scrolling on PCs with Windows animations turned off.
 // A low lerp gives the slightly delayed, weighty glide of the reference site.
-export const lenis = new Lenis({ lerp: 0.068, wheelMultiplier: 0.9, touchMultiplier: 1.1, anchors: false, respectReducedMotion: false });
+// A list that is open on the page (the styled governorate list at checkout) and any box that scrolls by itself
+// keeps the mouse wheel; without this the page took it and the list could only be scrolled by its bar.
+export const lenis = new Lenis({
+  lerp: 0.068, wheelMultiplier: 0.9, touchMultiplier: 1.1, anchors: false, respectReducedMotion: false,
+  allowNestedScroll: true,
+  prevent: (node) => node.nodeName === 'SELECT' || node.nodeName === 'OPTION',
+});
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const frameCbs = new Set();
 export const onFrame = (cb) => frameCbs.add(cb);
@@ -256,7 +335,8 @@ export function splitWords(root = document) {
       else if (n.nodeName === 'BR') parts.push('<br>');
       else parts.push(wrap(n.outerHTML));
     });
-    el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+    // a line break counts as a space, so two lines do not run together when read out
+    el.setAttribute('aria-label', [...el.childNodes].map((n) => (n.nodeName === 'BR' ? ' ' : n.textContent)).join('').replace(/\s+/g, ' ').trim());
     el.innerHTML = parts.join('');
     $$('.w', el).forEach((w) => w.setAttribute('aria-hidden', 'true'));
   });
@@ -322,6 +402,8 @@ function setTheme(t) {
   document.documentElement.dataset.theme = t;
   localStorage.setItem('db_theme', t);
   $('#themeBtn')?.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  const m = $('#mnavTheme span');
+  if (m) m.textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
 }
 
 /* ---------- shell ---------- */
@@ -351,11 +433,23 @@ function shell(active, cfg, me) {
             ${icon('bag')}<span class="cart-btn__label">Cart</span><span class="cart-btn__count" id="cartCount">0</span>
           </button>
           <button class="icon-btn theme-btn" id="themeBtn" type="button">${icon('sun', 'sun anim-spin')}${icon('moon', 'moon')}</button>
+          <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open the menu"><span class="menu-btn__bars" aria-hidden="true"><i></i><i></i></span></button>
         </div>
       </div>
-    </header>`
+    </header>
+    <div class="mnav" id="mnav" aria-hidden="true" inert>
+      <nav class="mnav__links" aria-label="Menu">${[['home', '/', 'Home', 'flame'], ['menu', '/menu', 'Menu', 'chili'], ['offers', '/#offers', 'Offers', 'gift'], ['heat', '/#heat', 'Heat scale', 'sun'], ['trio', '/#trio', 'The Trio', 'crown'], ['reviews', '/#reviews', 'Reviews', 'heart'], ['account', me?.staff ? '/admin' : '/account', me ? 'My account' : 'Sign in', 'user']]
+        .filter(([, href]) => live(href))
+        .map(([k, href, label, ic], i) => `<a href="${href}" style="--i:${i}"${k === active ? ' class="is-active" aria-current="page"' : ''}>${icon(ic)}<span>${label}</span></a>`).join('')}</nav>
+      <div class="mnav__foot" style="--i:7">
+        <button class="mnav__theme" id="mnavTheme" type="button">${icon('moon', 'moon')}${icon('sun', 'sun')}<span>Dark mode</span></button>
+        ${cfg.whatsapp ? `<a class="mnav__wa" href="https://wa.me/${esc(cfg.whatsapp)}" target="_blank" rel="noopener">${icon('whatsapp')}<span>Order on WhatsApp</span></a>` : ''}
+      </div>
+    </div>`
   );
-  const social = [['Instagram', cfg.instagram, 'instagram'], ['TikTok', cfg.tiktok, 'tiktok'], ['Facebook', cfg.facebook, 'facebook'], ['WhatsApp', cfg.whatsapp && `https://wa.me/${cfg.whatsapp}`, 'whatsapp']];
+  // the social links set in the dashboard (Delivery, WhatsApp & social); an empty one has no icon
+  const so = cfg.social || { instagram: cfg.instagram, tiktok: cfg.tiktok, facebook: cfg.facebook };
+  const social = [['Instagram', so.instagram, 'instagram'], ['TikTok', so.tiktok, 'tiktok'], ['Facebook', so.facebook, 'facebook'], ['YouTube', so.youtube, 'youtube'], ['X', so.x, 'x'], ['Snapchat', so.snapchat, 'snapchat'], ['WhatsApp', cfg.whatsapp && `https://wa.me/${cfg.whatsapp}`, 'whatsapp']].filter(([, u]) => u);
   document.body.insertAdjacentHTML(
     'beforeend',
     `<footer class="footer">
@@ -364,7 +458,7 @@ function shell(active, cfg, me) {
           <a href="/" aria-label="Dragon Blaze home"><img src="/assets/logo-on-red.svg" alt="Dragon Blaze" width="170" height="64"></a>
           <p>Egyptian spice blends with a heat scale from 1 to 5. Made for people who like their food with a little fire.</p>
         </div>
-        <div class="socials">${social.map(([n, u, ic]) => (u ? `<a class="social" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}">${icon(ic)}</a>` : `<span class="social is-off" title="${n} link coming soon" aria-label="${n}, coming soon">${icon(ic)}</span>`)).join('')}</div>
+        <div class="socials"${social.length ? '' : ' hidden'}>${social.map(([n, u, ic]) => `<a class="social" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}">${icon(ic)}</a>`).join('')}</div>
         <nav class="footer__col footer__links" aria-labelledby="ftShop">
           <h3 class="footer__h" id="ftShop">${icon('shaker', 'anim-shake')}Shop</h3>
           ${[['/menu', 'Menu', 'chili'], ['/#offers', 'Offers', 'gift'], ['/#trio', 'Dragon Trio', 'crown'], ['/#heat', 'Heat scale', 'flame'], ['/#reviews', 'Reviews', 'heart'], ['/checkout', 'Checkout', 'bag']].filter(([h]) => live(h)).map(([h, l, ic]) => `<a href="${h}">${icon(ic)}<span>${l}</span></a>`).join('')}
@@ -466,30 +560,58 @@ export async function boot(active = '') {
   const loaderP = runLoader(dataP);
   const [products, cfg, me] = await dataP;
   const map = new Map(products.map((p) => [p.id, p]));
+  startTracking(cfg, me, products);
   shell(active, cfg, me);
   syncLogo();
   setTheme(document.documentElement.dataset.theme || 'light');
 
   // back to top: shows after the first screen, ring fills with page progress
+  // On a phone it only comes up while you scroll back up (and a moment after), so it never sits on top of
+  // a button such as Place order.
   const top = $('#toTop'), topBar = $('#toTopBar');
+  const phone = matchMedia('(max-width: 640px)');
+  let lastY = 0, upUntil = 0;
   onFrame((s) => {
     const max = document.documentElement.scrollHeight - innerHeight;
-    top.classList.toggle('is-on', s.y > Math.min(500, max * 0.5) && max > 300);
+    const now = performance.now();
+    if (s.y < lastY - 2) upUntil = now + 2200;
+    else if (s.y > lastY + 2) upUntil = 0;
+    lastY = s.y;
+    const far = s.y > Math.min(500, max * 0.5) && max > 300;
+    top.classList.toggle('is-on', far && (!phone.matches || now < upUntil));
     topBar.style.strokeDashoffset = (1 - clamp(max > 0 ? s.y / max : 0)).toFixed(4);
   });
   // glide back up through the page instead of jumping; longer pages take a little longer
   top.addEventListener('click', () => lenis.scrollTo(0, { duration: clamp(lenis.scroll / 2600, 1.2, 2.8), easing: easeInOut }));
 
-  $('#themeBtn').addEventListener('click', () => {
+  const flipTheme = () => {
     setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
     syncLogo();
-  });
+  };
+  $('#themeBtn').addEventListener('click', flipTheme);
+  $('#mnavTheme').addEventListener('click', flipTheme);
+  $('#mnavTheme span').textContent = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode';
+
+  // phone menu: a full-screen sheet that grows out of the menu button
+  const mnav = $('#mnav'), menuBtn = $('#menuBtn');
+  const setMenu = (open) => {
+    root.classList.toggle('menu-open', open);
+    mnav.setAttribute('aria-hidden', String(!open));
+    mnav.inert = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close the menu' : 'Open the menu');
+    if (open) { lenis.stop(); $('#hdr').classList.remove('is-hidden'); } else lenis.start();
+  };
+  menuBtn.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
+  mnav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('menu-open')) { setMenu(false); menuBtn.focus(); } });
+  matchMedia('(min-width: 901px)').addEventListener('change', (m) => m.matches && setMenu(false));
 
   // header: shrink after scrolling, hide on the way down, show on the way up
   const hdr = $('#hdr');
   onFrame((s) => {
     hdr.classList.toggle('is-scrolled', s.y > 10);
-    if (s.y < 160) hdr.classList.remove('is-hidden');
+    if (s.y < 160 || root.classList.contains('menu-open')) hdr.classList.remove('is-hidden');
     else if (s.dir === 1 && s.v > 1.5) hdr.classList.add('is-hidden');
     else if (s.dir === -1 && s.v < -1.5) hdr.classList.remove('is-hidden');
   });

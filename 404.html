@@ -21,6 +21,6 @@
     <p class="lead" data-reveal>The page you're looking for doesn't exist.</p>
     <a class="btn btn--red" href="/">Back to home</a>
   </main>
-  <script type="module">import { boot, reveal, icon } from '/js/common.js'; await boot(''); document.getElementById('nfIcon').outerHTML = icon('flame', 'hero__icon anim-flicker'); reveal();</script>
+  <script type="module">import { boot, reveal } from '/js/common.js'; import { brandIcon } from '/js/brand-icons.js'; await boot(''); document.getElementById('nfIcon').outerHTML = brandIcon('flame', 'hero__icon anim-flicker'); reveal();</script>
 </body>
 </html>

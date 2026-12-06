@@ -1,9 +1,17 @@
-import { $, $$, esc, money, icon, heatFlames, packArt, boot, reveal, qtyControl, scrollToHash, cart, cartTotals, openDrawer, freeMeter } from './common.js';
+import { $, $$, esc, money, icon, heatFlames, packArt, boot, reveal, qtyControl, scrollToHash, cart, cartTotals, openDrawer, freeMeter, watchProduct, ptsTag } from './common.js';
+import { brandIcon } from './brand-icons.js';
 
-const { products, cfg, map } = await boot('menu');
-$('#menuIcon').outerHTML = icon('chili', 'hero__icon anim-swing');
+const { products: all, cfg, map } = await boot('menu');
+// a product kept in the dashboard library is sold where it is placed, but not listed on the menu
+const products = all.filter((p) => p.menu !== false);
+$('#menuIcon').outerHTML = brandIcon('chili', 'hero__icon anim-swing');
 
-const group = (p) => (p.kind === 'bundle' ? 'bundle' : p.heat <= 2 ? 'mild' : p.heat === 3 ? 'medium' : 'hot');
+// the filter buttons come from the dashboard (Products > Menu filters); a filter with nothing in it is not shown
+const inFilters = (p) => p.filters || [];
+const FILTERS = (cfg.filters || []).filter((f) => products.some((p) => inFilters(p).includes(f.id)));
+$('#filters').innerHTML = FILTERS.length
+  ? [{ id: 'all', name: 'All' }, ...FILTERS].map((f, i) => `<button class="filter" type="button" data-filter="${esc(f.id)}" aria-pressed="${i === 0}">${esc(f.name)}</button>`).join('')
+  : '';
 const qtyOf = (id) => cart.get().find((l) => l.id === id)?.qty || 0;
 const inBox = (p) => {
   const n = new Map();
@@ -13,7 +21,7 @@ const inBox = (p) => {
 
 $('#grid').innerHTML = products
   .map(
-    (p, i) => `<article class="card" id="${p.id}" data-group="${group(p)}" data-reveal style="--d:${(i % 3) * 0.1}s">
+    (p, i) => `<article class="card" id="${p.id}" data-groups="${esc(inFilters(p).join(' '))}" data-reveal style="--d:${(i % 3) * 0.1}s">
       <div class="card__img">
         <img src="${esc(p.image)}" alt="${esc(p.imageAlt)}" loading="lazy">
         <span class="card__badge">${esc(p.badge)}</span>
@@ -27,7 +35,7 @@ $('#grid').innerHTML = products
           <div class="chips">${(p.kind === 'bundle' ? inBox(p) : p.uses || []).map((u) => `<span class="chip">${esc(u)}</span>`).join('')}</div>
         </div>
         <div class="card__buy">
-          <div class="card__price"><span class="price-big">${money(p.price)}</span>${p.compareAt ? `<s>${money(p.compareAt)}</s>` : ''}</div>
+          <div class="card__price"><span class="price-big">${money(p.price)}</span>${p.compareAt ? `<s>${money(p.compareAt)}</s>` : ''}${ptsTag(cfg, p.id)}</div>
           <div class="card__ctrl" data-ctrl="${p.id}"></div>
         </div>
       </div>
@@ -80,9 +88,10 @@ bar.addEventListener('click', (e) => { if (e.target.closest('#selDone')) openDra
 $$('.filter').forEach((f) =>
   f.addEventListener('click', () => {
     $$('.filter').forEach((x) => x.setAttribute('aria-pressed', String(x === f)));
-    $$('.card').forEach((c) => c.classList.toggle('is-hidden', f.dataset.filter !== 'all' && c.dataset.group !== f.dataset.filter));
+    $$('.card').forEach((c) => c.classList.toggle('is-hidden', f.dataset.filter !== 'all' && !c.dataset.groups.split(' ').includes(f.dataset.filter)));
   })
 );
 
+products.forEach((p) => watchProduct(document.getElementById(p.id), p.id));
 reveal();
 if (location.hash) setTimeout(() => scrollToHash(location.hash), 500);

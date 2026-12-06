@@ -1,6 +1,6 @@
-import { $, $$, esc, money, icon, boot, reveal, go, resetMe, googleButton, mountReview } from './common.js';
+import { $, $$, esc, money, icon, boot, reveal, go, resetMe, googleButton, mountReview, trackHtml } from './common.js';
 
-const { cfg, me } = await boot('account');
+const { cfg, me, map } = await boot('account');
 const box = $('#acct');
 const params = new URLSearchParams(location.search);
 const STATUS = { pending: 'Waiting for our call', paid: 'Payment confirmed', shipped: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled' };
@@ -172,6 +172,7 @@ if (params.get('reset')) {
   box.innerHTML = `<div class="acct__grid">
       <section class="panel" aria-labelledby="ordersTitle"><h2 id="ordersTitle">${icon('bag')}Your orders</h2><div id="myOrders"><p class="hint">Loading…</p></div></section>
       <div class="acct__side">
+        <section class="panel pts" id="pointsBox" aria-labelledby="ptsTitle" hidden></section>
         <form class="panel" id="detailsForm" novalidate>
           <h2>${icon('truck')}Delivery details</h2>
           <p class="hint" style="margin:-8px 0 14px">We fill these in for you at checkout.</p>
@@ -213,6 +214,7 @@ if (params.get('reset')) {
     }
   });
   loadOrders();
+  loadPoints();
 }
 
 function toastSaved(form, text = 'Saved') {
@@ -231,13 +233,37 @@ async function loadOrders() {
         .map(
           (o) => `<li>
           <div class="myorders__top"><a href="/order?id=${encodeURIComponent(o.id)}"><b>${esc(o.id)}</b></a><span class="status-pill" data-s="${esc(o.status)}">${o.payment === 'cod' || o.status !== 'pending' ? STATUS[o.status] : 'Checking your transfer'}</span></div>
-          <p>${o.items.map((i) => `${esc(i.name)} × ${i.qty}`).join(', ')}</p>
+          <p>${o.items.map((i) => `${esc(i.name)} × ${i.qty}${i.reward ? ' (free with points)' : ''}`).join(', ')}</p>
+          ${trackHtml(o)}
           <div class="myorders__foot"><small>${new Date(o.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · ${esc(o.city)}</small><b>${money(o.total)}</b></div>
           ${o.status !== 'cancelled' && !o.reviewed ? `<button class="btn btn--yellow btn--sm" type="button" data-rate="${esc(o.id)}" aria-expanded="false">${icon('heart')}Rate this order</button><div class="myorders__rate" hidden></div>` : o.reviewed ? `<small class="myorders__rated">${icon('heart')}You rated this order. Thank you!</small>` : ''}
         </li>`
         )
         .join('')}</ul>`
     : `<div class="acct__empty">${icon('chili', 'anim-swing')}<p>No orders yet. Your first fire is one click away.</p><a class="btn btn--red" href="/menu">See the menu</a></div>`;
+}
+
+// the customer's points: what they have, what it is worth, what they can get and how it moved
+const KIND = { earn: 'Earned', unearn: 'Taken back', redeem: 'Spent', refund: 'Given back', welcome: 'Welcome gift', adjust: 'From the shop' };
+async function loadPoints() {
+  const d = await fetch('/api/account/points').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const el = $('#pointsBox');
+  if (!d || (!d.enabled && !d.balance)) return;
+  const R = d.rules, worth = Math.floor(d.balance / (R.pointsPerPound || 1));
+  const day = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const rewards = (R.rewards || []).map((r) => ({ ...r, p: map.get(r.product) })).filter((r) => r.p);
+  el.innerHTML = `<h2 id="ptsTitle">${icon('coin')}Your points</h2>
+    <div class="pts__bal"><b>${d.balance.toLocaleString('en-US')}</b><span>points${d.enabled && worth > 0 ? `<br>worth <b>${money(worth)}</b> off` : ''}</span></div>
+    ${d.enabled
+      ? `<p class="hint">Earn <b>${R.earnPer100} points</b> for every 100 EGP you spend, once your order is delivered. At checkout, ${R.pointsPerPound} points take 1 EGP off${R.minRedeem ? ` (from ${R.minRedeem} points` : ' ('}, up to ${R.maxPct}% of the order).</p>`
+      : `<p class="hint">Points are paused right now. Your balance is kept for you.</p>`}
+    ${rewards.length ? `<h3 class="pts__h">Get it free with points</h3><ul class="pts__rewards">${rewards.map((r) => {
+      const need = r.points - d.balance;
+      return `<li><span>${esc(r.p.name)}</span><b>${r.points.toLocaleString('en-US')} pts</b><small class="${need > 0 ? '' : 'is-ready'}">${need > 0 ? `${need.toLocaleString('en-US')} more to go` : 'Ready at checkout'}</small></li>`;
+    }).join('')}</ul>` : ''}
+    ${d.history.length ? `<details class="pts__more"><summary>Points history</summary><ul class="pts__hist">${d.history.map((h) => `<li><span>${KIND[h.kind] || esc(h.kind)}${h.orderId ? ` <small>${esc(h.orderId)}</small>` : h.note && h.kind === 'adjust' ? ` <small>${esc(h.note)}</small>` : ''}<br><small>${day(h.at)}</small></span><b class="${h.delta < 0 ? 'is-minus' : ''}">${h.delta > 0 ? '+' : '−'}${Math.abs(h.delta).toLocaleString('en-US')}</b></li>`).join('')}</ul></details>` : ''}
+    ${d.enabled ? `<a class="btn btn--red btn--sm" href="/menu">Shop and earn</a>` : ''}`;
+  el.hidden = false;
 }
 
 // rate an order right from the list
