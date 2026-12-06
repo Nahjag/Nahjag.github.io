@@ -68,9 +68,9 @@ export { jarSvg, jarColors, JAR_PALETTES } from './jar.js';
 import { jarSvg } from './jar.js';
 // one jar for a jar, a small group of jars for a bundle
 export function packArt(p, map) {
-  if (p.kind !== 'bundle') return `<div class="packs packs--1">${jarSvg(p)}</div>`;
-  const items = (p.contains || []).map((id) => map.get(id)).filter(Boolean).slice(0, 3);
-  return `<div class="packs packs--${items.length}">${items.map((c) => jarSvg(c)).join('')}</div>`;
+  if (p.kind !== 'bundle') { const j = jarSvg(p); return j ? `<div class="packs packs--1">${j}</div>` : ''; }
+  const jars = (p.contains || []).map((id) => map.get(id)).filter(Boolean).map((c) => jarSvg(c)).filter(Boolean).slice(0, 3);
+  return jars.length ? `<div class="packs packs--${jars.length}">${jars.join('')}</div>` : '';
 }
 
 /* ---------- data ---------- */

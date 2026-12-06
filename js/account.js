@@ -17,6 +17,7 @@ async function post(url, body, method = 'POST') {
   if (!res.ok) {
     const err = new Error(data.error || 'Something went wrong. Please try again.');
     err.fields = data.errors || {};
+    err.status = res.status;
     throw err;
   }
   return data;
@@ -55,20 +56,100 @@ const GOOGLE_MSG = {
   cancelled: 'Google sign-in was cancelled. You can try again or use your email.',
   failed: 'Google sign-in did not work. Please try again.',
   unverified: 'The email on that Google account is not verified, so we could not use it.',
-  staff: 'This email belongs to a team account. Team members sign in from the dashboard with their password.',
+  invite: 'This invite has expired or was already used. Ask the shop owner for a new one.',
+  wrongemail: 'That Google account has a different email from the invite. Choose the Google account with the invited email.',
+  taken: 'That Google account is already linked to another account here.',
   blocked: 'This account is turned off. Message us if you think this is a mistake.',
   off: 'Google sign-in is not available right now. Please use your email.',
 };
 const safeNext = (n) => (n && n.startsWith('/') && !n.startsWith('//') && !n.startsWith('/\\') ? n : '');
-const afterSignIn = (user) => {
+// one sign-in page for everyone: the team goes on to the dashboard, customers back to the shop
+const afterSignIn = (r) => {
+  if (r.twoFactor) return twoStep(safeNext(params.get('next')));
   resetMe();
-  const next = params.get('next');
-  if (user.staff) return go('/admin');
-  go(safeNext(next) || '/account');
+  const next = safeNext(params.get('next'));
+  if (r.user.staff) return go(next.startsWith('/admin') ? next : '/admin');
+  go(next && !next.startsWith('/admin') ? next : '/account');
 };
 
-/* ---------- choose a new password (from an email link) ---------- */
-if (params.get('reset')) {
+/* ---------- two-step sign-in: the 6-digit code from the authenticator app ---------- */
+function twoStep(next) {
+  head('One more step', 'Type your code', 'Open your authenticator app and type the 6-digit code for Dragon Blaze.');
+  history.replaceState(null, '', `/account?step=2fa${next ? `&next=${encodeURIComponent(next)}` : ''}`);
+  box.innerHTML = `<form class="panel acct__narrow" id="codeForm" novalidate>
+      <div class="fields">${field('code', 'Code from the app', 'inputmode="numeric" autocomplete="one-time-code" maxlength="11" required', true)}</div>
+      <p class="hint" style="margin-top:6px">Lost your phone? Type one of your backup codes instead (like abcd-efgh).</p>
+      <div class="warn" hidden></div>
+      <button class="btn btn--red btn--block" type="submit">Continue</button>
+      <p class="acct__alt"><a href="/account${next ? `?next=${encodeURIComponent(next)}` : ''}">Start again</a></p>
+    </form>`;
+  $('#f-code').focus();
+  handle($('#codeForm'), async (v) => {
+    const r = await post('/api/auth/2fa', { code: v.code });
+    resetMe();
+    go(r.next || '/account');
+  });
+}
+
+/* ---------- a team invite (from the emailed link) ---------- */
+if (params.get('invite')) {
+  const token = params.get('invite');
+  const ROLE = { owner: 'Owner', manager: 'Manager', staff: 'Staff' };
+  const res = await fetch(`/api/invites/${encodeURIComponent(token)}`);
+  const d = await res.json().catch(() => ({}));
+  const gMsg = GOOGLE_MSG[params.get('google')];
+  const note = gMsg ? `<div class="warn acct__note" role="alert">${esc(gMsg)}</div>` : '';
+  if (!res.ok) {
+    head('Team invite', 'This invite does not work', '');
+    box.innerHTML = `${note}<div class="panel acct__narrow" style="text-align:center"><p>${esc(d.error || 'This invite has expired or was already used.')}</p><div class="actions" style="justify-content:center;margin-top:16px"><a class="btn btn--ghost" href="/">Go to the shop</a></div></div>`;
+  } else {
+    head('Join the team', 'You are invited', `${d.by || 'The shop owner'} invited you to the Dragon Blaze dashboard as ${ROLE[d.role] || d.role}.`);
+    const here = `/account?invite=${encodeURIComponent(token)}`;
+    const gBtn = (label) => (d.googleReady ? googleButton('/admin', label).replace('href="/api/auth/google?', `href="/api/auth/google?invite=${encodeURIComponent(token)}&amp;`) : '');
+    const card = (html) => `${note}<div class="panel acct__narrow invite"><p class="invite__to">${icon('crown')}<span>Invite for <b>${esc(d.email)}</b></span></p>${html}</div>`;
+    if (me && d.match) {
+      box.innerHTML = card(`<p>You are signed in with this email. Accept to open the dashboard.</p><div class="warn" hidden></div><button class="btn btn--red btn--block" type="button" id="acceptBtn">Accept and open the dashboard</button>`);
+      $('#acceptBtn').addEventListener('click', async (e) => {
+        e.currentTarget.disabled = true;
+        try {
+          await post(`/api/invites/${encodeURIComponent(token)}/accept`, {});
+          resetMe();
+          go('/admin');
+        } catch (err) {
+          const w = $('.warn', box);
+          w.textContent = err.message;
+          w.hidden = false;
+          e.currentTarget.disabled = false;
+        }
+      });
+    } else if (me) {
+      box.innerHTML = card(`<p>You are signed in as <b>${esc(me.email)}</b>, but this invite is for another email. Sign out, then open the invite again.</p><button class="btn btn--ghost btn--block" type="button" data-out>Sign out</button>`);
+    } else if (d.hasAccount) {
+      box.innerHTML = card(`<p>You already have an account with this email. Log in, and the invite opens again for you to accept.</p>
+        ${gBtn('Continue with Google')}
+        <a class="btn btn--red btn--block" href="/account?next=${encodeURIComponent(here)}">Log in with my email</a>`);
+    } else {
+      box.innerHTML = card(`${gBtn('Continue with Google')}${d.googleReady ? '<p class="or"><span>or choose a password</span></p>' : ''}
+        <form id="joinForm" novalidate>
+          <div class="fields">
+            ${field('name', 'Full name', 'autocomplete="name" maxlength="60" required', true)}
+            ${field('password', 'Password', 'type="password" autocomplete="new-password" minlength="8" required', true)}
+          </div>
+          <p class="hint" style="margin-top:6px">8 or more characters. You sign in with ${esc(d.email)}.</p>
+          <div class="warn" hidden></div>
+          <button class="btn btn--red btn--block" type="submit">Join the team</button>
+        </form>`);
+      handle($('#joinForm'), async (v) => {
+        await post(`/api/invites/${encodeURIComponent(token)}/accept`, v);
+        resetMe();
+        go('/admin');
+      });
+    }
+  }
+} else if (params.get('step') === '2fa') {
+  twoStep(safeNext(params.get('next')));
+} else if (params.get('reset')) {
+  /* ---------- choose a new password (from an email link) ---------- */
   head('Fresh start', 'New password', 'Choose a password you have not used here before.');
   box.innerHTML = `<form class="panel acct__narrow" id="resetForm" novalidate>
       <div class="fields">${field('password', 'New password', 'type="password" autocomplete="new-password" minlength="8" required', true)}</div>
@@ -76,10 +157,7 @@ if (params.get('reset')) {
       <div class="warn" hidden></div>
       <button class="btn btn--red btn--block" type="submit">Save password</button>
     </form>`;
-  handle($('#resetForm'), async (v) => {
-    const { user } = await post('/api/auth/reset', { token: params.get('reset'), password: v.password });
-    afterSignIn(user);
-  });
+  handle($('#resetForm'), async (v) => afterSignIn(await post('/api/auth/reset', { token: params.get('reset'), password: v.password })));
 } else if (params.get('forgot')) {
   /* ---------- forgot password ---------- */
   head('No worries', 'Forgot your password?', 'Type your email and we will send you a link to choose a new one.');
@@ -87,7 +165,7 @@ if (params.get('reset')) {
       <div class="fields">${field('email', 'Email', 'type="email" autocomplete="email" required', true)}</div>
       <div class="warn" hidden></div>
       <button class="btn btn--red btn--block" type="submit">Send the link</button>
-      <p class="acct__alt"><a href="${params.get('staff') ? '/admin/login' : '/account'}">Back to sign in</a></p>
+      <p class="acct__alt"><a href="/account">Back to sign in</a></p>
     </form>`;
   handle($('#forgotForm'), async (v) => {
     await post('/api/auth/forgot', { email: v.email });
@@ -115,6 +193,7 @@ if (params.get('reset')) {
           <p class="acct__alt"><a href="/account?forgot=1">Forgot your password?</a></p>
         </form>
         <p class="authbox__switch">New here? <button type="button" data-tab="signup">Create an account</button></p>
+        <p class="hint authbox__team">Shop team? Sign in here too. You go straight to the dashboard.</p>
       </section>
       <section class="panel authbox__pane" id="pane-signup" role="tabpanel" aria-labelledby="tab-signup" hidden>
         ${cfg.googleSignIn ? `${googleButton(next, 'Sign up with Google')}<p class="hint authbox__ghint">One click: we take your name and email from Google, and you sign in with the same button next time.</p>` : ''}
@@ -161,8 +240,10 @@ if (params.get('reset')) {
     show(tabs[e.key === 'Home' ? 0 : e.key === 'End' ? 1 : 1 - cur].dataset.tab, true);
   });
   show(location.hash === '#signup' || params.get('tab') === 'signup' ? 'signup' : 'login');
-  handle($('#loginForm'), async (v) => afterSignIn((await post('/api/auth/login', v)).user));
-  handle($('#signupForm'), async (v) => afterSignIn((await post('/api/auth/register', v)).user));
+  handle($('#loginForm'), async (v) => afterSignIn(await post('/api/auth/login', { ...v, next })));
+  handle($('#signupForm'), async (v) => afterSignIn(await post('/api/auth/register', v)));
+} else if (me.staff && safeNext(params.get('next')).startsWith('/admin')) {
+  go(safeNext(params.get('next')));
 } else if (me.staff) {
   head('Team', `Hi ${me.name.split(' ')[0]}`, 'You are signed in with a team account.');
   box.innerHTML = `<div class="panel acct__narrow" style="text-align:center"><p>Team accounts work in the dashboard.</p><div class="actions" style="justify-content:center;margin-top:16px"><a class="btn btn--red" href="/admin">Open the dashboard</a><button class="btn btn--ghost" type="button" data-out>Sign out</button></div></div>`;
@@ -284,6 +365,6 @@ document.addEventListener('click', async (e) => {
   if (!e.target.closest('[data-out]')) return;
   await fetch('/api/auth/logout', { method: 'POST' });
   resetMe();
-  go('/account');
+  go(params.get('invite') ? `/account?invite=${encodeURIComponent(params.get('invite'))}` : '/account');
 });
 reveal();

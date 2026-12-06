@@ -25,7 +25,7 @@ $('#grid').innerHTML = products
       <div class="card__img">
         <img src="${esc(p.image)}" alt="${esc(p.imageAlt)}" loading="lazy">
         <span class="card__badge">${esc(p.badge)}</span>
-        <div class="card__pack${p.kind === 'bundle' ? ' card__pack--wide' : ''}">${packArt(p, map)}</div>
+        ${packArt(p, map) ? `<div class="card__pack${p.kind === 'bundle' ? ' card__pack--wide' : ''}">${packArt(p, map)}</div>` : ''}
       </div>
       <div class="card__body">
         <div class="card__type">${p.weight ? `${p.weight} g` : esc(p.type)}${p.heat ? ` · ${heatFlames(p.heat)}` : ''}</div>

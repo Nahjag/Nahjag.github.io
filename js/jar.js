@@ -15,6 +15,8 @@ export const jarColors = (p) => JAR_PALETTES[p.jar] || JAR_PALETTES[OLD_JAR[p.id
 let jarUid = 0;
 export function jarSvg(p, cls = '') {
   if (p.pack) return `<img class="jar ${cls}" src="${esc(p.pack)}" alt="${esc(p.name)} pack" loading="lazy">`;
+  // the owner can switch the drawn jar off for a product (Jar: No jar); then nothing shows
+  if (p.jar === 'none') return '';
   const c = jarColors(p);
   const id = `jar${++jarUid}`;
   let s = [...p.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 233280, 7);

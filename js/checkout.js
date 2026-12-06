@@ -190,20 +190,21 @@ function renderPay() {
     ? `<li>Send <b>${money(t.total)}</b> from any e-wallet (${WALLETS.join(', ')}) to ${cfg.vodafoneCash ? copyBox(cfg.vodafoneCash) : '<b>(number not set yet)</b>'}</li>`
     : `<li>Send <b>${money(t.total)}</b> with InstaPay to ${cfg.instapay ? copyBox(cfg.instapay) : '<b>(address not set yet)</b>'}${cfg.instapayLink ? `<br><a class="btn btn--ink btn--sm" style="margin-top:10px" href="${esc(cfg.instapayLink)}" target="_blank" rel="noopener">Open payment link</a>` : ''}</li>`;
   box.innerHTML = `<div class="pay-instr">
-      <ol>${to}<li>Type the ${method === 'vodafone' ? 'wallet number you sent from' : 'InstaPay name or reference'} below.</li><li>Add a screenshot of the transfer if you can. It helps us confirm faster.</li></ol>
+      <ol>${to}<li>Type the ${method === 'vodafone' ? 'wallet number you sent from' : 'InstaPay name or reference'} below.</li><li>Add a screenshot of the transfer. We need it to confirm your payment.</li></ol>
     </div>
     <div class="fields" style="margin-top:16px">
       <div class="field field--full"><label for="payerRef">${method === 'vodafone' ? 'Wallet number you sent from, or transaction ID' : 'Your InstaPay name or transaction reference'}</label>
         <input id="payerRef" name="payerRef" maxlength="60" required><span class="err"></span></div>
-      <div class="field field--full"><span style="font-weight:700;font-size:.95rem">Transfer screenshot (optional)</span>
-        <label class="drop" id="drop"><input type="file" id="shot" accept="image/jpeg,image/png,image/webp" hidden><span id="dropText">Drop the image here or click to choose (max 4 MB)</span></label>
-        <span class="err" data-err="screenshot"></span></div>
+      <div class="field field--full"><span style="font-weight:700;font-size:.95rem">Transfer screenshot</span>
+        <label class="drop" id="drop" tabindex="0" role="button" aria-describedby="shotErr"><input type="file" id="shot" accept="image/jpeg,image/png,image/webp" hidden><span id="dropText">Drop the image here or click to choose (max 4 MB)</span></label>
+        <span class="err" data-err="screenshot" id="shotErr"></span></div>
     </div>`;
   file = null;
   const drop = $('#drop'), input = $('#shot');
   const take = (f) => {
     const err = $('[data-err="screenshot"]');
     err.textContent = '';
+    drop.classList.remove('has-err');
     if (!f) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) { err.textContent = 'Use a JPG, PNG or WebP image'; return; }
     if (f.size > 4 * 1024 * 1024) { err.textContent = 'The image is larger than 4 MB'; return; }
@@ -212,6 +213,7 @@ function renderPay() {
     $('#dropText').innerHTML = `${esc(f.name)}<img src="${url}" alt="Transfer screenshot preview">`;
   };
   input.addEventListener('change', () => take(input.files[0]));
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
   ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('is-over'); }));
   ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('is-over'); }));
   drop.addEventListener('drop', (e) => take(e.dataTransfer.files[0]));
@@ -236,7 +238,11 @@ function validate() {
   if (v('address').length < 8) errs.address = 'Please enter the full address';
   if (!form.payment.value) errs.payment = 'Choose a payment method';
   else if (form.payment.value !== 'cod' && v('payerRef').length < 4) errs.payerRef = 'Enter the number you paid from or the transaction reference';
+  // a transfer needs its screenshot
+  if (form.payment.value && form.payment.value !== 'cod' && !file) errs.screenshot = 'Add a screenshot of the transfer';
   ['name', 'phone', 'email', 'city', 'area', 'address', 'payment', 'payerRef'].forEach((k) => setErr(k, errs[k]));
+  const se = $('[data-err="screenshot"]');
+  if (se) { se.textContent = errs.screenshot || ''; $('#drop')?.classList.toggle('has-err', Boolean(errs.screenshot)); }
   return errs;
 }
 
@@ -265,7 +271,7 @@ if (renderSummary()) {
     const errs = validate();
     if (Object.keys(errs).length) {
       const first = Object.keys(errs)[0];
-      (first === 'payment' ? form.querySelector('[name=payment]') : form.elements[first])?.focus();
+      (first === 'payment' ? form.querySelector('[name=payment]') : first === 'screenshot' ? $('#drop') : form.elements[first])?.focus();
       errBox.textContent = 'Please check the fields marked in red.';
       errBox.hidden = false;
       return;
